@@ -184,8 +184,8 @@ function Get-OSBaseline {
     try {
         $w32tmOutput = & w32tm /query /status 2>&1
         # w32tm output contains a line like: "RMS Offset: 0.1234567s"
-        $offsetLine = $w32tmOutput | Where-Object { $_ -match 'RMS Offset' } | Select-Object -First 1
-        if ($offsetLine -match '([\d.]+)s') {
+        $rmsOffsetLine = $w32tmOutput | Where-Object { $_ -match 'RMS Offset' } | Select-Object -First 1
+        if ($rmsOffsetLine -match '([\d.]+)s') {
             $result.TimeDiffFromDC_Seconds = [math]::Round([double]$Matches[1], 3)
         } else {
             # Fallback: compare local UTC to network time via DNS AD query
@@ -524,8 +524,7 @@ function Get-SCCMClientHealth {
         $guidReg = 'HKLM:\SOFTWARE\Microsoft\SMS\MobileClient'
         if (Test-Path $guidReg) {
             $guidProps = Get-ItemProperty -Path $guidReg -ErrorAction Stop
-            $clientId  = $guidProps.PSObject.Properties['ClientId'] |
-                         Select-Object -ExpandProperty Value
+            $clientId  = $guidProps.ClientId
             $guidPattern = '^[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$'
             $result.Corrupt_GUID_Detected = -not ($clientId -match $guidPattern)
         } elseif (-not $result.Client_Installed) {
